@@ -260,11 +260,11 @@ function DogamEditContent() {
               value={statusMessage}
               onChange={(e) => setStatusMessage(e.target.value)}
               placeholder="예: 휴가 중, 외근, 파견 - 게임 내 머리 위에 표시됩니다"
-              maxLength={30}
+              maxLength={100}
               className="w-full bg-gray-50 text-gray-900 px-3 py-2 rounded-lg text-sm border border-gray-300 focus:border-[#E8852C] focus:outline-none"
             />
             <p className="text-gray-400 text-xs mt-1">
-              {statusMessage.length}/30
+              {statusMessage.length}/100
             </p>
           </div>
 

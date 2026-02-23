@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { useMultiplayer } from '@/hooks/useMultiplayer'
@@ -40,7 +40,7 @@ export default function Home() {
   const router = useRouter()
 
   // 멀티플레이어 훅 사용
-  const { remotePlayers, isConnected, sendPosition, myName, myEmailPrefix, myStatusMessage, myGridPos } = useMultiplayer()
+  const { remotePlayers, isConnected, sendPosition, sendStatusChat, myName, myEmailPrefix, myStatusMessage, myGridPos } = useMultiplayer()
 
   // NPC 프로필 + 대화 상태
   const [npcProfiles, setNpcProfiles] = useState<NpcProfile[]>([])
@@ -109,6 +109,62 @@ export default function Home() {
       EventBus.emit(GameEvents.CHAT_OPEN, false)
     })
   }, [])
+
+  // NPC 근접 여부 추적 (채팅 입력 분기용)
+  const nearbyNpcRef = useRef<{ npcId: string; npcName: string } | null>(null)
+  useEffect(() => {
+    let cleanup: (() => void) | undefined
+    import('@/lib/EventBus').then(({ EventBus }) => {
+      const handler = (data: { npcId: string; npcName: string } | null) => {
+        nearbyNpcRef.current = data
+      }
+      EventBus.on('npc-nearby', handler)
+      cleanup = () => { EventBus.off('npc-nearby', handler) }
+    })
+    return () => { cleanup?.() }
+  }, [])
+
+  // 상태메시지 채팅 입력
+  const [chatInputOpen, setChatInputOpen] = useState(false)
+  const [chatInputValue, setChatInputValue] = useState('')
+  const chatInputRef = useRef<HTMLInputElement>(null)
+
+  const openChatInput = useCallback(() => {
+    setChatInputOpen(true)
+    setChatInputValue('')
+    import('@/lib/EventBus').then(({ EventBus, GameEvents }) => {
+      EventBus.emit(GameEvents.CHAT_OPEN, true)
+    })
+  }, [])
+
+  const closeChatInput = useCallback(() => {
+    setChatInputOpen(false)
+    setChatInputValue('')
+    import('@/lib/EventBus').then(({ EventBus, GameEvents }) => {
+      EventBus.emit(GameEvents.CHAT_OPEN, false)
+    })
+  }, [])
+
+  // 전역 Enter 키로 채팅 입력창 열기
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter') return
+      // NPC 대화중이면 무시
+      if (chatNpc) return
+      // NPC 근처에 있으면 무시 (Phaser에서 NPC 대화 트리거)
+      if (nearbyNpcRef.current) return
+      // 이미 입력창이 열려있으면 무시 (input 내부에서 처리)
+      if (chatInputOpen) return
+      // 다른 input/textarea에 포커스가 있으면 무시
+      const tag = (e.target as HTMLElement)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return
+
+      e.preventDefault()
+      openChatInput()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [chatNpc, chatInputOpen, openChatInput])
 
   // 로그아웃 핸들러
   const handleLogout = useCallback(async () => {
@@ -209,6 +265,54 @@ export default function Home() {
       {/* NPC 대화창 */}
       {chatNpc && (
         <NpcChat npcName={chatNpc.npcName} onClose={handleCloseChat} />
+      )}
+
+      {/* 상태메시지 채팅 입력 UI — 하단 중앙 */}
+      {chatInputOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: 16,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 300,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+          }}
+        >
+          <input
+            ref={chatInputRef}
+            autoFocus
+            maxLength={100}
+            value={chatInputValue}
+            onChange={(e) => setChatInputValue(e.target.value)}
+            placeholder="메시지를 입력하세요..."
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                if (chatInputValue.trim()) {
+                  sendStatusChat(chatInputValue.trim())
+                }
+                closeChatInput()
+              }
+              if (e.key === 'Escape') {
+                e.preventDefault()
+                closeChatInput()
+              }
+            }}
+            onBlur={() => closeChatInput()}
+            style={{
+              width: 320,
+              padding: '8px 12px',
+              borderRadius: 8,
+              border: '2px solid #E8852C',
+              fontSize: 14,
+              outline: 'none',
+              backgroundColor: 'rgba(255,255,255,0.95)',
+            }}
+          />
+        </div>
       )}
     </>
   )

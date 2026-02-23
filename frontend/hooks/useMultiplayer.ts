@@ -100,6 +100,21 @@ export function useMultiplayer() {
             }
           }))
           break
+        case 'status_updated':
+          setRemotePlayers(prev => {
+            const player = prev[data.user_id]
+            if (!player) return prev
+            return {
+              ...prev,
+              [data.user_id]: {
+                ...player,
+                user_info: { ...player.user_info, status_message: data.message }
+              }
+            }
+          })
+          // 본인 메시지도 즉시 반영
+          setMyStatusMessage(data.message ?? '')
+          break
       }
     }
 
@@ -147,5 +162,15 @@ export function useMultiplayer() {
     }
   }, [])
 
-  return { remotePlayers, isConnected, sendPosition, myName, myEmailPrefix, myStatusMessage, myGridPos }
+  const sendStatusChat = useCallback((message: string) => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({
+        type: 'status_chat',
+        message,
+      }))
+      setMyStatusMessage(message)
+    }
+  }, [])
+
+  return { remotePlayers, isConnected, sendPosition, sendStatusChat, myName, myEmailPrefix, myStatusMessage, myGridPos }
 }

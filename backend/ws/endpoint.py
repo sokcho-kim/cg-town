@@ -58,6 +58,8 @@ async def websocket_endpoint(websocket: WebSocket, token: str = Query(...)):
             data = await websocket.receive_json()
             if data.get("type") == "move":
                 await manager.handle_move(user_id, data)
+            elif data.get("type") == "status_chat":
+                await manager.handle_status_chat(user_id, data)
     except WebSocketDisconnect:
         await manager.disconnect(user_id)
         await manager.broadcast_disconnect(user_id)

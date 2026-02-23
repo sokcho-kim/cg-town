@@ -203,7 +203,7 @@ class MainScene extends Phaser.Scene {
     // 키보드 입력
     if (this.input.keyboard) {
       this.cursors = this.input.keyboard.createCursorKeys()
-      this.enterKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER)
+      this.enterKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER, false)
     }
 
     // NPC 대화 힌트 텍스트 (숨김 상태)

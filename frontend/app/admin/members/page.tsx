@@ -251,7 +251,7 @@ export default function AdminMembersPage() {
                   value={form.status_message}
                   onChange={(e) => setForm({ ...form, status_message: e.target.value })}
                   placeholder="예: 🐶 강아지"
-                  maxLength={30}
+                  maxLength={100}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-[#E8852C] focus:outline-none"
                 />
               </div>
@@ -335,7 +335,7 @@ export default function AdminMembersPage() {
                             type="text"
                             value={editForm.status_message}
                             onChange={(e) => setEditForm({ ...editForm, status_message: e.target.value })}
-                            maxLength={30}
+                            maxLength={100}
                             className="w-full border border-gray-300 rounded px-2 py-1 text-sm focus:border-[#E8852C] focus:outline-none"
                           />
                         </div>

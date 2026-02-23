@@ -180,6 +180,47 @@ class ConnectionManager:
         for uid in disconnected:
             await self.disconnect(uid)
 
+    async def handle_status_chat(self, user_id: str, data: dict):
+        message = data.get("message", "").strip()
+        if len(message) > 100:
+            message = message[:100]
+
+        conn = self.active_connections.get(user_id)
+        if not conn:
+            return
+        conn["user_info"]["status_message"] = message
+
+        await self.broadcast(
+            json.dumps({
+                "type": "status_updated",
+                "user_id": user_id,
+                "message": message,
+            })
+        )
+
+        asyncio.create_task(self._save_status_message(user_id, message))
+
+    async def _save_status_message(self, user_id: str, message: str):
+        supabase_url = os.environ.get("SUPABASE_URL")
+        supabase_key = os.environ.get("SUPABASE_SERVICE_KEY") or os.environ.get("SUPABASE_KEY")
+        if not supabase_url or not supabase_key:
+            return
+        try:
+            async with httpx.AsyncClient() as client:
+                await client.patch(
+                    f"{supabase_url}/rest/v1/profiles?id=eq.{user_id}",
+                    headers={
+                        "apikey": supabase_key,
+                        "Authorization": f"Bearer {supabase_key}",
+                        "Content-Type": "application/json",
+                        "Prefer": "return=minimal",
+                    },
+                    json={"status_message": message},
+                    timeout=5.0,
+                )
+        except Exception as e:
+            logger.error(f"Failed to save status_message for {user_id}: {e}")
+
     async def handle_move(self, user_id: str, data: dict):
         grid_x = data.get("gridX", 0)
         grid_y = data.get("gridY", 0)
