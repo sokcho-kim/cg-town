@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 def _crop_top_left(image_bytes: bytes) -> bytes:
-    """이미지의 좌측 상단 1/4 (오늘식당 영역)만 크롭한다."""
+    """이미지의 좌측 상단 1/4 (고고런치 영역)만 크롭한다."""
     img = Image.open(io.BytesIO(image_bytes))
     w, h = img.size
     cropped = img.crop((0, 0, w // 2, h // 2))
