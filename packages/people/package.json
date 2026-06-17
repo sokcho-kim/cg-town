@@ -1,0 +1,11 @@
+{
+  "name": "@cg-town/people",
+  "version": "0.0.0",
+  "private": true,
+  "description": "직원 도메인 — Notion 직원 마스터 sync + 공유 타입",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "lint": "echo \"(people) no lint yet\" && exit 0"
+  }
+}

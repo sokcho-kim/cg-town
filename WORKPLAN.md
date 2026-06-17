@@ -33,14 +33,16 @@
 
 > 상세는 `docs/PRD-overhaul.md` 참고. 아래는 실행 단위 체크리스트.
 
-### M0 — 모노레포 재구조화
-- [ ] Turborepo (or pnpm workspace) 선택 및 셋업
-- [ ] `frontend/` → `apps/town/frontend/` 이전
-- [ ] `backend/` → `apps/town/backend/` 이전
-- [ ] `apps/rookies/` placeholder 생성
-- [ ] `packages/{people,auth,ui,notion}` 디렉토리 골격
-- [ ] `.github/workflows/` 재배선 (모노레포 경로 반영)
-- [ ] M0 ADR 작성 (`docs/decisions/004-monorepo-structure.md`)
+### M0 — 모노레포 재구조화 ✅ (2026-05-29)
+- [x] **Turborepo + npm workspaces** 선택 및 셋업 (lock 재생성 없이 최소 마찰 — ADR 004)
+- [x] `frontend/` → `apps/town/frontend/` 이전
+- [x] `backend/` → `apps/town/backend/` 이전
+- [x] `apps/rookies/` placeholder 생성
+- [x] `packages/{people,auth,ui,notion}` 디렉토리 골격 (`@cg-town/*`)
+- [x] `.github/workflows/` 점검 — `frontend/`·`backend/` 경로 미참조라 **수정 불필요**
+- [x] M0 ADR 작성 (`docs/decisions/004-monorepo-structure.md`)
+- [ ] **(수동·레포 밖)** Vercel Root Directory `frontend` → `apps/town/frontend`
+- [ ] **(수동·레포 밖)** 백엔드 호스트 시작 경로 `apps/town/backend` 확인
 
 ### M1 — 데이터 토대
 - [ ] Notion 직원 DB 스키마 합의 (이름·이메일·부서·직급·입사일·생일·seat·employment_type·avatar_meta·is_active)

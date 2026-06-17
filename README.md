@@ -28,27 +28,30 @@ CG Inside 사내 가상 오피스 & 직원 도감 서비스
 
 ## 프로젝트 구조
 
+> **모노레포** (Turborepo + npm workspaces) — `docs/decisions/004-monorepo-structure.md`
+
 ```
-cg-town/
-├── frontend/                # Next.js 프론트엔드
-│   ├── app/                 # App Router 페이지
-│   │   ├── auth/            # 로그인 / 회원가입 / 비밀번호 재설정
-│   │   ├── dogam/           # 직원 도감 (목록 / 상세 / 편집)
-│   │   └── admin/           # 관리자 패널
-│   ├── components/          # React 컴포넌트 (PhaserGame, NpcChat 등)
-│   ├── hooks/               # 커스텀 훅 (useMultiplayer 등)
-│   ├── lib/                 # 유틸리티, Supabase 클라이언트, 게임 설정
-│   └── public/              # 정적 에셋 (맵, 캐릭터 이미지)
+cg-town/                     # 모노레포 루트 (package.json workspaces + turbo.json)
+├── apps/
+│   ├── town/                # CG Town (현 서비스)
+│   │   ├── frontend/        # Next.js 프론트엔드
+│   │   │   ├── app/         #   App Router (auth / dogam / admin)
+│   │   │   ├── components/  #   React 컴포넌트 (PhaserGame, NpcChat 등)
+│   │   │   ├── hooks/       #   커스텀 훅 (useMultiplayer 등)
+│   │   │   ├── lib/         #   유틸리티, Supabase 클라이언트, 게임 설정
+│   │   │   └── public/      #   정적 에셋 (맵, 캐릭터 이미지)
+│   │   └── backend/         # FastAPI 백엔드 (api / ws / rag / main.py)
+│   └── rookies/             # 루키즈 (인턴 관리) — placeholder, M5 합류
 │
-├── backend/                 # FastAPI 백엔드
-│   ├── api/                 # REST API (프로필, NPC 채팅, 메뉴)
-│   ├── ws/                  # WebSocket (멀티플레이어)
-│   ├── rag/                 # RAG 시스템 (벡터 검색 + 키워드 검색)
-│   └── main.py              # 서버 진입점
+├── packages/                # 공유 패키지 (JS workspaces)
+│   ├── people/              #   직원 도메인 (Notion sync + 타입) — M1
+│   ├── auth/                #   Supabase auth 래퍼
+│   ├── ui/                  #   공유 디자인 시스템
+│   └── notion/              #   Notion API / MCP 래퍼 — M1
 │
-├── docs/                    # 문서 (API 명세, 컨벤션, ADR)
-├── scripts/                 # 유틸리티 스크립트 (일괄 등록, 아바타 업로드)
-├── tests/                   # 프로토타입 테스트
+├── docs/                    # 문서 (API 명세, 컨벤션, ADR, PRD)
+├── scripts/                 # 유틸리티 스크립트 (아바타 업로드 등)
+├── tests/                   # 프로토타입 (식단 스크래퍼 등)
 └── notebooks/               # 학습용 노트북
 ```
 
@@ -56,23 +59,23 @@ cg-town/
 
 ## 시작하기
 
-### 프론트엔드
+### 프론트엔드 (모노레포 루트에서)
 
 ```bash
-cd frontend
-npm install
-cp .env.local.example .env.local   # Supabase 정보 입력
-npm run dev                         # http://localhost:3000
+npm install                         # 루트에서 1회 — workspaces 전체 설치
+npm run town:dev                    # http://localhost:3000 (= turbo run dev 도 가능)
 ```
 
-### 백엔드
+`.env.local`은 `apps/town/frontend/`에 둔다 (`cp apps/town/frontend/.env.local.example apps/town/frontend/.env.local`).
+
+### 백엔드 (Python — workspace 밖)
 
 ```bash
-cd backend
+cd apps/town/backend
 python3 -m venv venv
-source venv/bin/activate
+source venv/bin/activate            # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env               # Supabase, OpenAI 키 입력
+cp .env.example .env                # Supabase, OpenAI 키 입력
 uvicorn main:app --reload           # http://localhost:8000
 ```
 

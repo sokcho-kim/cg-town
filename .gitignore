@@ -6,21 +6,23 @@
 .env.local
 .env.*.local
 
-# ===== Frontend (Next.js) =====
-frontend/node_modules/
-scripts/node_modules/
-frontend/.next/
-frontend/out/
-frontend/.vercel
-frontend/*.tsbuildinfo
+# ===== Monorepo (workspaces) =====
+node_modules/
+.turbo/
 
-# ===== Backend (Python) =====
-backend/venv/
-backend/.venv/
-backend/__pycache__/
-backend/**/__pycache__/
-backend/*.pyc
-backend/.pytest_cache/
+# ===== Frontend (Next.js) — apps/town/frontend =====
+scripts/node_modules/
+apps/town/frontend/.next/
+apps/town/frontend/out/
+apps/town/frontend/.vercel
+apps/town/frontend/*.tsbuildinfo
+
+# ===== Backend (Python) — apps/town/backend =====
+apps/town/backend/venv/
+apps/town/backend/.venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
 
 # ===== IDE =====
 .vscode/
@@ -38,8 +40,8 @@ notebooks/.ipynb_checkpoints/
 .turbo
 
 # ===== 레거시 =====
-backend/data/faiss_index/
-backend/knowledge_base/
+apps/town/backend/data/faiss_index/
+apps/town/backend/knowledge_base/
 
 # 아바타 정규화 백업
 scripts/avatars_backup/

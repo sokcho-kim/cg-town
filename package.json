@@ -1,0 +1,23 @@
+{
+  "name": "cg-town",
+  "version": "0.0.0",
+  "private": true,
+  "description": "CG Town 모노레포 — 사내 가상 오피스 & 인턴 관리 (루키즈) 통합 허브",
+  "workspaces": [
+    "apps/town/frontend",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "town:dev": "npm run dev --workspace apps/town/frontend",
+    "town:build": "npm run build --workspace apps/town/frontend"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

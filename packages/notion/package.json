@@ -1,0 +1,11 @@
+{
+  "name": "@cg-town/notion",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Notion API / MCP 래퍼",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "lint": "echo \"(notion) no lint yet\" && exit 0"
+  }
+}
