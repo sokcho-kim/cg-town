@@ -45,7 +45,18 @@
 - [ ] **(수동·레포 밖)** 백엔드 호스트 시작 경로 `apps/town/backend` 확인
 
 ### M1 — 데이터 토대
-> 진행(2026-06-22): 백엔드 토대 완료. sync는 Python 백엔드(`lib/notion.py`, `api/people_router.py`)에서 실행 — `packages/notion`(TS)은 향후 프론트 공유타입용으로 유보(ADR 005). **남은 것**: Notion DB 실제 생성 + 데이터 export, admin/members 제거, dogam/edit 축소. **수동(레포 밖)**: Notion 통합 토큰·DB ID를 `NOTION_*` 시크릿으로 등록.
+> 진행(2026-06-22): 백엔드 토대 완료. sync는 Python 백엔드(`lib/notion.py`, `api/people_router.py`)에서 실행 — `packages/notion`(TS)은 향후 프론트 공유타입용으로 유보(ADR 005).
+> **Notion DB 생성 완료(2026-06-22)** — "CG Town 운영" 대시보드(page `3871847f058f818eb173d7ae0886c2c0`) 하위:
+>   - 직원 DB id `a9d7d8578e9c4d6c897bf8e9f42979ab` → `NOTION_EMPLOYEE_DB_ID`
+>   - 질문 DB id `fb6a64e14330479694b2a9fce7b96feb` → `NOTION_QUESTION_DB_ID`
+>   - 샘플 행 입력됨(직원 박선춘·지민 / 질문 2개). 속성명 = 코드 `EMP_PROP`/`QUESTION_PROP`.
+>
+> **▶ 내일 할 일 (순서대로)**
+>   1. Notion 내부 통합 생성(notion.so/profile/integrations) → `NOTION_TOKEN`, "CG Town 운영" 페이지를 통합에 공유 *(MCP OAuth와 별개, 손수 해야 함)*
+>   2. 시크릿 3개 등록: `NOTION_TOKEN`·`NOTION_EMPLOYEE_DB_ID`·`NOTION_QUESTION_DB_ID` (백엔드 호스트 + GitHub Actions secrets)
+>   3. Supabase에 `docs/sql/005`·`006` 적용
+>   4. sync 검증: `POST /api/people/sync` → 박선춘·지민 profile 업데이트 + 질문 2개 동기화 확인
+>   5. (검증 후·파괴적) admin/members 데이터 Notion export → `app/admin/members/` 제거 → `app/dogam/edit/` 축소
 - [x] Notion 직원 DB 스키마 합의 (ADR 005 + 설계 문서) — `avatar_meta`는 M2 트랙B로 이연
 - [x] Notion API 클라이언트 (백엔드 `lib/notion.py` — 직원 + 질문 DB 조회)
 - [x] 직원 sync worker (`api/people_router.py` `POST /api/people/sync` + Actions cron + `workflow_dispatch` 수동 트리거)
