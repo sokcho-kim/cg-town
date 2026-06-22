@@ -45,14 +45,23 @@
 - [ ] **(수동·레포 밖)** 백엔드 호스트 시작 경로 `apps/town/backend` 확인
 
 ### M1 — 데이터 토대
-- [ ] Notion 직원 DB 스키마 합의 (이름·이메일·부서·직급·입사일·생일·seat·employment_type·avatar_meta·is_active)
-- [ ] `packages/notion`: Notion API 클라이언트 + MCP 래퍼
-- [ ] `packages/people`: 직원 sync worker (cron + 수동 트리거 엔드포인트)
-- [ ] Supabase 마이그레이션: `profiles`에 `employment_type`, `seat`, `birthday`, `notion_page_id`, `last_position` 추가
-- [ ] 기존 admin/members 데이터를 Notion으로 1회 export
-- [ ] `app/admin/members/` 제거
-- [ ] `app/dogam/edit/` 축소 — 소프트 필드(status_message, tmi, project)만 편집
-- [ ] ADR: "Notion 직원 마스터 + Supabase 캐시"
+> 진행(2026-06-22): 백엔드 토대 완료. sync는 Python 백엔드(`lib/notion.py`, `api/people_router.py`)에서 실행 — `packages/notion`(TS)은 향후 프론트 공유타입용으로 유보(ADR 005). **남은 것**: Notion DB 실제 생성 + 데이터 export, admin/members 제거, dogam/edit 축소. **수동(레포 밖)**: Notion 통합 토큰·DB ID를 `NOTION_*` 시크릿으로 등록.
+- [x] Notion 직원 DB 스키마 합의 (ADR 005 + 설계 문서) — `avatar_meta`는 M2 트랙B로 이연
+- [x] Notion API 클라이언트 (백엔드 `lib/notion.py` — 직원 + 질문 DB 조회)
+- [x] 직원 sync worker (`api/people_router.py` `POST /api/people/sync` + Actions cron + `workflow_dispatch` 수동 트리거)
+- [x] Supabase 마이그레이션: `profiles`에 `employment_type`, `seat`, `birthday`, `notion_page_id`, `last_position`, `is_active` 추가 (`docs/sql/005`)
+- [ ] 기존 admin/members 데이터를 Notion으로 1회 export *(Notion DB 생성 후)*
+- [ ] `app/admin/members/` 제거 *(파괴적 — sync 검증 후)*
+- [ ] `app/dogam/edit/` 축소 — 소프트 필드(status_message, tmi, project)만 편집 *(파괴적 — 이후)*
+- [x] ADR: "Notion 직원 마스터 + Supabase 캐시" (`docs/decisions/005`)
+- [x] **(신규 기능 토대)** sync worker 일반화 — 직원 DB + Notion "질문" DB 동시 처리
+- [x] **(신규 기능 토대)** `questions` / `question_responses` 테이블(`docs/sql/006`) + `pending`/`answer` API (`api/questions_router.py`)
+
+### 마을 질문 시스템 (동물의 숲 무드 — M1 토대 → M3/M4 확장)
+> 상세: `docs/village-questions-design.md`. 관리자가 Notion에 질문 등록 → 호비가 접속자에게 말 걸어 응답 수집 → 도감/피드/NPC 학습으로 환류. 소프트 알림(강제 아님).
+- [ ] **M1**: Notion "질문" DB sync, `questions`/`question_responses` 테이블, `GET /api/questions/pending` + `POST /api/questions/{id}/answer`
+- [ ] **M3**: 호비 말 걸기 전달 UX(프론트), 마을 피드, `feed_to_npc` 응답 임베딩 환류
+- [ ] **M4**: 신규 입사자 첫 질문 세트 → 온보딩 체크리스트 연결
 
 ### M2 — 공간/정체성 (트랙 A·B 병렬)
 **트랙 A — 자리 배치도 (#1)**

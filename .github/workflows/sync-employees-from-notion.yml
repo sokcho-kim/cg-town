@@ -1,0 +1,16 @@
+name: Sync Employees & Questions from Notion
+
+on:
+  schedule:
+    # 30분마다 — Notion 직원/질문 DB를 Supabase로 단방향 sync
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync Notion master → Supabase cache
+        run: |
+          curl -sf -X POST "${{ secrets.BACKEND_API_URL }}/api/people/sync" \
+            -H "X-Scraper-Key: ${{ secrets.SCRAPER_SECRET_KEY }}"
